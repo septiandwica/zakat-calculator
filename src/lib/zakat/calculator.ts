@@ -7,6 +7,7 @@ import {
   PertanianInput,
   PriceConfig,
   ZakatCalculationResult,
+  GoldKarat,
 } from "./types";
 import { formatNumber, formatRupiah } from "./format";
 
@@ -14,6 +15,26 @@ export const NISAB_GOLD_GRAMS = 85;
 export const NISAB_SILVER_GRAMS = 595;
 export const NISAB_GABAH_KG = 653;
 export const NISAB_BERAS_KG = 520;
+
+// Konversi karat emas ke persentase kemurnian
+const KARAT_PURITY: Record<GoldKarat, number> = {
+  14: 14 / 24, // 58.33%
+  18: 18 / 24, // 75%
+  24: 24 / 24, // 100%
+};
+
+// Hitung nisab dalam gram berdasarkan karat
+// Nisab = 85 gram emas murni ÷ persentase kemurnian
+export function getNisabInGrams(karat: GoldKarat): number {
+  const purity = KARAT_PURITY[karat];
+  return Math.round(NISAB_GOLD_GRAMS / purity);
+}
+
+// Hitung nilai nisab dalam Rupiah (harga per gram × jumlah gram)
+export function getNisabInRupiah(karat: GoldKarat, pricePerGram: number): number {
+  const nisabGrams = getNisabInGrams(karat);
+  return nisabGrams * pricePerGram;
+}
 
 function clampPercent(value: number, target: number): number {
   if (target <= 0) return 0;
@@ -28,7 +49,7 @@ export function calculateZakatPenghasilan(
   const totalPengurang = Math.max(0, input.kebutuhanPokok + input.utangJatuhTempo);
   const penghasilanBersih = Math.max(0, totalPenghasilan - totalPengurang);
 
-  const nisabTahunan = NISAB_GOLD_GRAMS * config.goldPricePerGram;
+  const nisabTahunan = getNisabInRupiah(config.goldKarat, config.goldPricePerGram);
   const nisab = input.period === "bulanan" ? Math.round(nisabTahunan / 12) : nisabTahunan;
   const isWajib = penghasilanBersih >= nisab && penghasilanBersih > 0;
   const zakatAmountRp = isWajib ? Math.round(penghasilanBersih * 0.025) : 0;
@@ -65,8 +86,8 @@ export function calculateZakatPenghasilan(
       {
         label:
           input.period === "bulanan"
-            ? "Nisab Bulanan (85g emas ÷ 12)"
-            : "Nisab Tahunan (85g emas)",
+            ? `Nisab Bulanan (${NISAB_GOLD_GRAMS}g emas ${config.goldKarat}K ÷ 12)`
+            : `Nisab Tahunan (${NISAB_GOLD_GRAMS}g emas ${config.goldKarat}K)`,
         value: formatRupiah(nisab),
       },
     ],
@@ -87,7 +108,7 @@ export function calculateZakatMaal(
   );
   const utang = Math.max(0, input.utangJatuhTempo);
   const hartaBersih = Math.max(0, totalHarta - utang);
-  const nisab = NISAB_GOLD_GRAMS * config.goldPricePerGram;
+  const nisab = getNisabInRupiah(config.goldKarat, config.goldPricePerGram);
   const mencapaiNisab = hartaBersih >= nisab && hartaBersih > 0;
   const isWajib = mencapaiNisab && input.sudahHaul;
   const zakatAmountRp = isWajib ? Math.round(hartaBersih * 0.025) : 0;
@@ -99,7 +120,7 @@ export function calculateZakatMaal(
     wajibReason =
       "Harta sudah mencapai nisab, namun belum memenuhi haul (kepemilikan genap 1 tahun).";
   } else {
-    wajibReason = `Harta bersih belum mencapai nisab sebesar ${formatRupiah(nisab)} (setara 85 gram emas).`;
+    wajibReason = `Harta bersih belum mencapai nisab sebesar ${formatRupiah(nisab)} (setara ${NISAB_GOLD_GRAMS} gram emas ${config.goldKarat}K).`;
   }
 
   return {
@@ -128,7 +149,7 @@ export function calculateZakatMaal(
         value: formatRupiah(hartaBersih),
         isHighlight: true,
       },
-      { label: "Nisab (85 gram emas)", value: formatRupiah(nisab) },
+      { label: `Nisab (${NISAB_GOLD_GRAMS} gram emas ${config.goldKarat}K)`, value: formatRupiah(nisab) },
       { label: "Status Haul (1 Tahun)", value: input.sudahHaul ? "Sudah Genap" : "Belum Genap" },
     ],
     note: "Zakat maal wajib ditunaikan 2,5% dari total harta simpanan yang telah mencapai nisab dan haul.",
@@ -210,7 +231,7 @@ export function calculateZakatPerdagangan(
   const kewajiban = Math.max(0, input.utangDagang + input.kerugian);
   const modalBersih = Math.max(0, asetLancar - kewajiban);
 
-  const nisab = NISAB_GOLD_GRAMS * config.goldPricePerGram;
+  const nisab = getNisabInRupiah(config.goldKarat, config.goldPricePerGram);
   const mencapaiNisab = modalBersih >= nisab && modalBersih > 0;
   const isWajib = mencapaiNisab && input.sudahHaul;
   const zakatAmountRp = isWajib ? Math.round(modalBersih * 0.025) : 0;
@@ -222,7 +243,7 @@ export function calculateZakatPerdagangan(
     wajibReason =
       "Aset perdagangan sudah mencapai nisab, namun usaha belum melewati haul 1 tahun.";
   } else {
-    wajibReason = `Aset perdagangan bersih belum mencapai nisab sebesar ${formatRupiah(nisab)}.`;
+    wajibReason = `Aset perdagangan bersih belum mencapai nisab sebesar ${formatRupiah(nisab)} (${NISAB_GOLD_GRAMS} gram emas ${config.goldKarat}K).`;
   }
 
   return {
@@ -250,7 +271,7 @@ export function calculateZakatPerdagangan(
         value: formatRupiah(modalBersih),
         isHighlight: true,
       },
-      { label: "Nisab (85 gram emas)", value: formatRupiah(nisab) },
+      { label: `Nisab (${NISAB_GOLD_GRAMS} gram emas ${config.goldKarat}K)`, value: formatRupiah(nisab) },
       { label: "Status Haul (1 Tahun)", value: input.sudahHaul ? "Sudah Genap" : "Belum Genap" },
     ],
     note: "Aset tetap (bangunan toko, kendaraan operasional, mesin) tidak termasuk objek zakat perdagangan.",

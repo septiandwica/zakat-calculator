@@ -29,7 +29,8 @@ function notify(key: string) {
 
 export function useLocalStorage<T>(
   key: string,
-  defaultValue: T
+  defaultValue: T,
+  migrate?: (value: any) => T
 ): [T, (updater: T | ((prev: T) => T)) => void] {
   const defaultSerialized = React.useMemo(
     () => JSON.stringify(defaultValue),
@@ -59,13 +60,14 @@ export function useLocalStorage<T>(
         typeof defaultValue === "object" &&
         !Array.isArray(defaultValue)
       ) {
-        return { ...defaultValue, ...parsed };
+        const merged = { ...defaultValue, ...parsed };
+        return migrate ? migrate(merged) : merged;
       }
-      return parsed;
+      return migrate ? migrate(parsed) : parsed;
     } catch {
       return defaultValue;
     }
-  }, [rawValue, defaultValue]);
+  }, [rawValue, defaultValue, migrate]);
 
   const setValue = React.useCallback(
     (updater: T | ((prev: T) => T)) => {

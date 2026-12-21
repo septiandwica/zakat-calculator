@@ -15,9 +15,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { NISAB_GOLD_GRAMS } from "@/lib/zakat/calculator";
+import { getNisabInRupiah, NISAB_GOLD_GRAMS } from "@/lib/zakat/calculator";
 import { formatRupiah } from "@/lib/zakat/format";
-import { DEFAULT_PRICE_CONFIG, PriceConfig } from "@/lib/zakat/types";
+import { DEFAULT_PRICE_CONFIG, GoldKarat, PriceConfig } from "@/lib/zakat/types";
 import { CurrencyInput } from "./CurrencyInput";
 
 interface PriceSettingsDialogProps {
@@ -26,13 +26,15 @@ interface PriceSettingsDialogProps {
 }
 
 export function PriceSettingsBar({ config, onChange }: PriceSettingsDialogProps) {
-  const nisabTahunan = config.goldPricePerGram * NISAB_GOLD_GRAMS;
+  const nisabTahunan = getNisabInRupiah(config.goldKarat, config.goldPricePerGram);
   const nisabBulanan = Math.round(nisabTahunan / 12);
 
   const handleReset = () => {
-    onChange(DEFAULT_PRICE_CONFIG);
+    onChange({ ...DEFAULT_PRICE_CONFIG, goldKarat: config.goldKarat });
     toast.success("Harga acuan dikembalikan ke default.");
   };
+
+  const karatOptions: GoldKarat[] = [14, 18, 24];
 
   return (
     <Dialog>
@@ -62,15 +64,39 @@ export function PriceSettingsBar({ config, onChange }: PriceSettingsDialogProps)
         </DialogHeader>
 
         <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">
+              Karat Emas
+            </label>
+            <select
+              value={config.goldKarat}
+              onChange={(e) => {
+                const newKarat = parseInt(e.target.value) as GoldKarat;
+                onChange({ ...config, goldKarat: newKarat });
+              }}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {karatOptions.map((karat) => (
+                <option key={karat} value={karat}>
+                  {karat}K (Nisab: {getNisabInRupiah(karat, config.goldPricePerGram)} Rp)
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              {config.goldKarat}K = {(config.goldKarat / 24) * 100}% murni
+            </p>
+          </div>
+
           <CurrencyInput
             id="gold-price"
-            label="Emas 24K / gram"
+            label="Harga / gram"
             value={config.goldPricePerGram}
-            onChange={(goldPricePerGram) =>
-              onChange({ ...config, goldPricePerGram })
-            }
-            hint="Nisab 85 gram emas"
+            onChange={(goldPricePerGram) => {
+              onChange({ ...config, goldPricePerGram });
+            }}
+            hint={`Nisab ${NISAB_GOLD_GRAMS}g emas ${config.goldKarat}K`}
           />
+
           <CurrencyInput
             id="silver-price"
             label="Perak / gram"
@@ -104,7 +130,7 @@ export function PriceSettingsBar({ config, onChange }: PriceSettingsDialogProps)
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            Nisab 85g:{" "}
+            Nisab {config.goldKarat}K:{" "}
             <strong className="font-semibold text-foreground tabular-nums">
               {formatRupiah(nisabTahunan)}/thn
             </strong>{" "}

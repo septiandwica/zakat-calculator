@@ -6,8 +6,11 @@ export type ZakatCategory =
   | "fitrah"
   | "pertanian";
 
+export type GoldKarat = 14 | 18 | 24;
+
 export interface PriceConfig {
   goldPricePerGram: number; // Rp per gram emas murni (24K)
+  goldKarat: GoldKarat; // Karat emas yang digunakan (14, 18, atau 24)
   silverPricePerGram: number; // Rp per gram perak
   ricePricePerKg: number; // Rp per kg beras kualitas layak konsumsi
   fitrahNominalPerPerson: number; // Rp nominal tunai zakat fitrah per jiwa (standar BAZNAS)
@@ -15,6 +18,7 @@ export interface PriceConfig {
 
 export const DEFAULT_PRICE_CONFIG: PriceConfig = {
   goldPricePerGram: 1_500_000,
+  goldKarat: 24,
   silverPricePerGram: 18_000,
   ricePricePerKg: 15_000,
   fitrahNominalPerPerson: 45_000,

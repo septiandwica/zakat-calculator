@@ -35,6 +35,7 @@ import {
   PriceConfig,
   SavedZakatRecord,
   ZakatCategory,
+  GoldKarat,
 } from "@/lib/zakat/types";
 import { PriceSettingsBar } from "./PriceSettingsBar";
 import {
@@ -51,6 +52,21 @@ import { ZakatResultCard } from "./ZakatResultCard";
 
 const STORAGE_CONFIG_KEY = "zakat_price_config_v1";
 const STORAGE_HISTORY_KEY = "zakat_saved_records_v1";
+
+// Helper untuk migrate localStorage lama yang tidak punya goldKarat
+function migratePriceConfig(config: any): PriceConfig {
+  if (!config || typeof config !== "object") {
+    return DEFAULT_PRICE_CONFIG;
+  }
+  if ("goldKarat" in config) {
+    return config as PriceConfig;
+  }
+  // Migrate dari versi lama ke versi baru
+  return {
+    ...config,
+    goldKarat: 24 as GoldKarat,
+  };
+}
 
 const CATEGORIES: {
   id: ZakatCategory;
@@ -178,7 +194,8 @@ export function ZakatApp() {
     React.useState<ZakatCategory>("penghasilan");
   const [priceConfig, setPriceConfig] = useLocalStorage<PriceConfig>(
     STORAGE_CONFIG_KEY,
-    DEFAULT_PRICE_CONFIG
+    DEFAULT_PRICE_CONFIG,
+    migratePriceConfig
   );
   const [savedRecords, setSavedRecords] = useLocalStorage<SavedZakatRecord[]>(
     STORAGE_HISTORY_KEY,
@@ -320,6 +337,11 @@ export function ZakatApp() {
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <RubElHizbMark className="size-5 shrink-0 text-[#DFC076]" />
+            <img
+              src="/logo-uimsya.png"
+              alt="Logo UIMSY"
+              className="h-8 w-auto object-contain"
+            />
             <span className="text-sm font-semibold tracking-tight text-white">
               Kalkulator Zakat
             </span>

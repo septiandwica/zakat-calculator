@@ -125,9 +125,14 @@ export const ZAKAT_FAQ: FaqItem[] = [
       "Nisab adalah batas minimum jumlah harta yang menyebabkan seseorang wajib menunaikan zakat (umumnya setara 85 gram emas murni). Haul adalah batas waktu kepemilikan harta selama genap 1 tahun Hijriah (354 hari). Zakat pertanian dan penghasilan (menurut qiyas BAZNAS/MUI) tidak menunggu haul.",
   },
   {
+    question: "Apa itu karat emas dan bagaimana pengaruhnya terhadap nisab?",
+    answer:
+      "Karat menunjukkan tingkat kemurnian emas: 24K = 100% murni, 18K = 75% murni, 14K = 58.33% murni. Nisab zakat dihitung berdasarkan emas murni (85 gram), sehingga untuk emas dengan karat lebih rendah, jumlah gram nisab disesuaikan: 24K = 85 gram, 18K = 113.33 gram, 14K = 145.73 gram.",
+  },
+  {
     question: "Mengapa harga emas bisa diubah di pengaturan?",
     answer:
-      "Karena nilai nisab zakat maal, penghasilan, emas, dan perdagangan mengikuti harga emas 24 karat terkini (85 gram emas). Dengan fitur pengaturan harga acuan, Anda dapat menyesuaikan nominal nisab sesuai harga emas terbaru hari ini.",
+      "Karena nilai nisab zakat maal, penghasilan, emas, dan perdagangan mengikuti harga emas murni (24 karat) sebesar 85 gram. Untuk emas dengan karat lebih rendah (18K, 14K), nisab disesuaikan berdasarkan persentase kemurnian: 18K = 113.33 gram, 14K = 145.73 gram. Dengan fitur pengaturan harga acuan, Anda dapat menyesuaikan nominal nisab sesuai harga emas terbaru hari ini.",
   },
   {
     question: "Apakah utang dapat mengurangi harta wajib zakat?",
