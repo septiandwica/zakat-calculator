@@ -336,15 +336,11 @@ export function ZakatApp() {
       <header className="no-print sticky top-0 z-40 border-b border-[#C9A24B]/30 bg-[#0B3B2E] text-[#F7F3E8]">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <RubElHizbMark className="size-5 shrink-0 text-[#DFC076]" />
             <img
               src="/logo-uimsya.png"
               alt="Logo UIMSY"
-              className="h-8 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
-            <span className="text-sm font-semibold tracking-tight text-white">
-              Kalkulator Zakat
-            </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
