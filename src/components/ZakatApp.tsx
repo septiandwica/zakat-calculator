@@ -339,8 +339,11 @@ export function ZakatApp() {
             <img
               src="/logo-uimsya.png"
               alt="Logo UIMSY"
-              className="h-10 w-auto object-contain"
+              className="h-8 w-auto object-contain"
             />
+            <span className="text-sm font-semibold tracking-tight text-white">
+              Kalkulator Zakat
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -508,7 +511,7 @@ export function ZakatApp() {
 
       {/* Footer */}
       <footer className="no-print mt-12 border-t border-border bg-card/60">
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <div className="flex items-center gap-2">
             <RubElHizbMark className="size-4 text-[#B88A2E]" />
             <span>
@@ -518,6 +521,19 @@ export function ZakatApp() {
           <p>
             Untuk kondisi harta khusus, konsultasikan dengan amil zakat
             setempat.
+          </p>
+        </div>
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo-uimsya.png"
+              alt="Logo UIMSY"
+              className="h-6 w-auto object-contain"
+            />
+          </div>
+          <p>
+            Copyright by Zulia Dwi Nur Cahyani — Mahasiswa Tadris Matematika
+            Universitas KH. Mukhtar Syafaat
           </p>
         </div>
       </footer>
